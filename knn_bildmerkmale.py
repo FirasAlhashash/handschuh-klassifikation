@@ -7,13 +7,14 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.model_selection import GridSearchCV
 from sklearn.metrics import accuracy_score, precision_score, f1_score, confusion_matrix
 from sklearn.decomposition import PCA
+from sklearn.pipeline import Pipeline
 import numpy as np
 
 img2vec = Img2Vec()
-data_dir = r'C:\Projekt\train4'
-train_dir = os.path.join(data_dir, 'train')
-val_dir = os.path.join(data_dir, 'val')
-test_dir = r'C:\Projekt\test4'
+# relative Pfade, Skript aus dem Repo-Ordner starten
+train_dir = 'train2'
+test_dir = 'test2'
+BILD_ENDUNGEN = ('.jpg', '.jpeg', '.png')
 
 data = {}
 
@@ -21,56 +22,44 @@ data = {}
 def get_category(filename):
     return filename.split('_')[1].split('.')[0]  # Annahme: Format ist "number_category.jpg"
 
-for j, dir_ in enumerate([train_dir, val_dir]):
+def load_features(dir_):
+    if not os.path.isdir(dir_):
+        raise FileNotFoundError(f"Ordner '{dir_}' fehlt. Skript bitte aus dem Repo-Ordner starten.")
     features = []
     labels = []
-    for category in os.listdir(dir_):
-        category_path = os.path.join(dir_, category)
-        if os.path.isdir(category_path):
-            for img_path in os.listdir(category_path):
-                img_path_ = os.path.join(category_path, img_path)
-                img = Image.open(img_path_)
-                img_features = img2vec.get_vec(img)
-                features.append(img_features)
-                labels.append(category)
-    data[['training_data', 'validation_data'][j]] = features
-    data[['training_labels', 'validation_labels'][j]] = labels
+    for img_path in sorted(os.listdir(dir_)):
+        if img_path.lower().endswith(BILD_ENDUNGEN):  # Nur Bilddateien verarbeiten
+            img_path_ = os.path.join(dir_, img_path)
+            img = Image.open(img_path_).convert('RGB')  # png kann einen Alphakanal haben
+            img_features = img2vec.get_vec(img)
+            features.append(img_features)
+            labels.append(get_category(img_path))
+    if not features:
+        raise FileNotFoundError(f"Keine Bilder (.jpg, .jpeg, .png) in '{dir_}' gefunden.")
+    return features, labels
 
-# Separate Verarbeitung für Testdaten
-test_features = []
-test_labels = []
-for img_path in os.listdir(test_dir):
-    if img_path.endswith('.jpg') or img_path.endswith('.png'):  # Nur Bilddateien verarbeiten
-        img_path_ = os.path.join(test_dir, img_path)
-        img = Image.open(img_path_)
-        img_features = img2vec.get_vec(img)
-        test_features.append(img_features)
-        test_labels.append(get_category(img_path))
+# Trainings- und Testdaten liegen ohne Unterordner vor, das Label steht im Dateinamen
+data['training_data'], data['training_labels'] = load_features(train_dir)
+data['test_data'], data['test_labels'] = load_features(test_dir)
 
-data['test_data'] = test_features
-data['test_labels'] = test_labels
-
-# Rest des Codes bleibt unverändert
-# PCA
-pca = PCA(n_components=0.95)
-pca.fit(data['training_data'])
-data['training_data'] = pca.transform(data['training_data'])
-data['validation_data'] = pca.transform(data['validation_data'])
-data['test_data'] = pca.transform(data['test_data'])
+# PCA steckt jetzt in der Pipeline. So wird sie in der Grid Search
+# in jedem Fold nur auf den Trainingsdaten des Folds gelernt.
+pipeline = Pipeline([
+    ('pca', PCA(n_components=0.95)),
+    ('knn', KNeighborsClassifier())
+])
 
 # Grid Search
 param_grid = {
-    'n_neighbors': [3, 5, 7, 9],
-    'weights': ['uniform', 'distance'],
-    'algorithm': ['auto', 'ball_tree', 'kd_tree', 'brute']
+    'knn__n_neighbors': [3, 5, 7, 9],
+    'knn__weights': ['uniform', 'distance'],
+    'knn__algorithm': ['auto', 'ball_tree', 'kd_tree', 'brute']
 }
 
-knn = KNeighborsClassifier()
-
 grid_search = GridSearchCV(
-    knn, 
-    param_grid, 
-    cv=5, 
+    pipeline,
+    param_grid,
+    cv=5,
     scoring=['accuracy', 'precision_macro', 'f1_macro'],
     refit='accuracy',
     n_jobs=-1

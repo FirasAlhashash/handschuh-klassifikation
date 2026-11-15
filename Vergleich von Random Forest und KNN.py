@@ -5,23 +5,30 @@ from PIL import Image
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score
 img2vec = Img2Vec()
-data_dir = '/data/share/public/handaway/train4'
-train_dir = os.path.join(data_dir, 'train')
-val_dir = os.path.join(data_dir, 'val')
+# relative Pfade, Skript aus dem Repo-Ordner starten
+train_dir = 'train2'
+val_dir = 'test2'
+BILD_ENDUNGEN = ('.jpg', '.jpeg', '.png')
 
 data = {}
 for j, dir_ in enumerate([train_dir, val_dir]):
+    if not os.path.isdir(dir_):
+        raise FileNotFoundError(f"Ordner '{dir_}' fehlt. Skript bitte aus dem Repo-Ordner starten.")
     features = []
     labels = []
-    for category in os.listdir(dir_):
-        for img_path in os.listdir(os.path.join(dir_, category)):
-            img_path_ = os.path.join(dir_, category, img_path)
-            img = Image.open(img_path_)
+    # die Bilder liegen ohne Unterordner vor, das Label steht im Dateinamen (z. B. 3_False.jpg)
+    for img_path in sorted(os.listdir(dir_)):
+        if not img_path.lower().endswith(BILD_ENDUNGEN):
+            continue
+        img_path_ = os.path.join(dir_, img_path)
+        img = Image.open(img_path_).convert('RGB')
 
-            img_features = img2vec.get_vec(img)
+        img_features = img2vec.get_vec(img)
 
-            features.append(img_features)
-            labels.append(category)
+        features.append(img_features)
+        labels.append(img_path.split('_')[1].split('.')[0])
+    if not features:
+        raise FileNotFoundError(f"Keine Bilder (.jpg, .jpeg, .png) in '{dir_}' gefunden.")
 
     data[['training_data', 'validation_data'][j]] = features
     data[['training_labels', 'validation_labels'][j]] = labels
