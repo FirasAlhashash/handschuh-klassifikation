@@ -3,6 +3,6 @@ venv/
 __pycache__/
 .ipynb_checkpoints/
 
-# erzeugt von "augmentation.ipynb" und cnn_tuning.py
+# erzeugt von augmentation.py und cnn_tuning.py
 data/augmentiert/
 tensorboard_log_dic/

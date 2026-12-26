@@ -22,7 +22,7 @@ Zwischen `train2` und `test2` wurden mit dem Prüfskript [`pruefe_ueberschneidun
 
 - [`knn_bildmerkmale.py`](src/knn_bildmerkmale.py): Merkmale mit einem vortrainierten ResNet-18 (`img2vec_pytorch`), danach PCA und KNN. PCA und KNN stecken in einer Pipeline, die Grid Search läuft mit 5-facher Kreuzvalidierung.
 - [`vergleich_rf_knn.py`](src/vergleich_rf_knn.py): dieselben Merkmale, Random Forest und KNN (k = 3) im Vergleich.
-- [`augmentation.ipynb`](augmentation.ipynb): erzeugt 13 Varianten pro Trainingsbild (Drehung, Spiegelung, Zoom, Helligkeit) in 32 × 32 Pixeln.
+- [`augmentation.py`](src/augmentation.py): erzeugt 13 Varianten pro Trainingsbild (Drehung, Spiegelung, Zoom, Helligkeit) in 32 × 32 Pixeln.
 - [`cnn.py`](src/cnn.py): kleines CNN mit drei Faltungsschichten und 5-facher Kreuzvalidierung, danach Test auf `test2`.
 - [`cnn_tuning.py`](src/cnn_tuning.py): Suche über Batchgröße und Epochenzahl für dasselbe CNN, mit TensorBoard-Logs.
 
@@ -34,10 +34,9 @@ Die Folds werden über die Originalbilder gebildet. Varianten eines Bildes bleib
 python -m venv .venv
 .venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-pip install notebook
 ```
 
-Alles aus dem Repo-Ordner starten, zum Beispiel `python src/cnn.py`. Für die CNN-Skripte zuerst `augmentation.ipynb` ausführen, das legt den Ordner `data/augmentiert/` an. Beim ersten Lauf von `img2vec_pytorch` werden die ResNet-Gewichte heruntergeladen.
+Alles aus dem Repo-Ordner starten, zum Beispiel `python src/cnn.py`. Für die CNN-Skripte zuerst `python src/augmentation.py` ausführen, das legt den Ordner `data/augmentiert/` an. Beim ersten Lauf von `img2vec_pytorch` werden die ResNet-Gewichte heruntergeladen.
 
 ## Ergebnisse (kurzer Probelauf, Dezember 2026)
 

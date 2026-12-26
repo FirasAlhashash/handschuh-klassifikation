@@ -1,36 +1,35 @@
-import os
+"""Prüft, ob dieselben oder sehr ähnliche Bilder in train2 und test2 vorkommen."""
 import hashlib
 from itertools import combinations
-from PIL import Image
+
 import numpy as np
+from PIL import Image
 
-# Prüft, ob dieselben Bilder in mehreren Ordnern vorkommen
-ordner = ['data/train2', 'data/test2']
-BILD_ENDUNGEN = ('.jpg', '.jpeg', '.png')
+from daten import TEST, TRAIN, bildpfade
 
-bilder = []
-for o in ordner:
-    if not os.path.isdir(o):
-        print(f"Ordner '{o}' fehlt, wird übersprungen.")
-        continue
-    for f in sorted(os.listdir(o)):
-        if f.lower().endswith(BILD_ENDUNGEN):
-            pfad = os.path.join(o, f)
-            with open(pfad, 'rb') as datei:
-                md5 = hashlib.md5(datei.read()).hexdigest()
-            # kleines Graustufenbild, damit auch verkleinerte Kopien auffallen
-            klein = np.asarray(Image.open(pfad).convert('L').resize((16, 16), Image.BILINEAR), dtype=float)
-            klein = (klein - klein.mean()) / (klein.std() + 1e-6)
-            bilder.append((pfad, md5, klein))
+SCHWELLE = 0.12  # von Hand gewählt, Treffer sind nur Kandidaten
 
-print('Byte-gleiche Bilder:')
-for a, b in combinations(bilder, 2):
-    if a[1] == b[1]:
-        print(f'  {a[0]} = {b[0]}')
 
-# Schwelle von Hand gewählt. Treffer sind nur Kandidaten und sollten angesehen werden.
-print('Sehr ähnliche Bilder (z. B. verkleinerte Kopien):')
-for a, b in combinations(bilder, 2):
-    abstand = np.abs(a[2] - b[2]).mean()
-    if a[1] != b[1] and abstand < 0.12:
-        print(f'  {a[0]} ~ {b[0]}  (Abstand {abstand:.3f})')
+def md5(pfad):
+    return hashlib.md5(pfad.read_bytes()).hexdigest()
+
+
+def kleines_graubild(pfad):
+    bild = np.asarray(Image.open(pfad).convert('L').resize((16, 16), Image.BILINEAR), dtype=float)
+    return (bild - bild.mean()) / (bild.std() + 1e-6)
+
+
+def main():
+    pfade = bildpfade(TRAIN) + bildpfade(TEST)
+    bilder = [(f'{p.parent.name}/{p.name}', md5(p), kleines_graubild(p)) for p in pfade]
+    treffer = 0
+    for (name_a, md5_a, a), (name_b, md5_b, b) in combinations(bilder, 2):
+        abstand = np.abs(a - b).mean()
+        if md5_a == md5_b or abstand < SCHWELLE:
+            treffer += 1
+            print(f'{name_a} ~ {name_b} (Abstand {abstand:.3f})')
+    print(f'{len(bilder)} Bilder geprüft, {treffer} Treffer')
+
+
+if __name__ == '__main__':
+    main()

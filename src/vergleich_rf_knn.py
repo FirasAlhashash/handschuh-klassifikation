@@ -1,68 +1,21 @@
-import os
-from img2vec_pytorch import Img2Vec
-from PIL import Image
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score
-img2vec = Img2Vec()
-# relative Pfade, Skript aus dem Repo-Ordner starten
-train_dir = 'data/train2'
-val_dir = 'data/test2'
-BILD_ENDUNGEN = ('.jpg', '.jpeg', '.png')
-
-data = {}
-for j, dir_ in enumerate([train_dir, val_dir]):
-    if not os.path.isdir(dir_):
-        raise FileNotFoundError(f"Ordner '{dir_}' fehlt. Skript bitte aus dem Repo-Ordner starten.")
-    features = []
-    labels = []
-    # die Bilder liegen ohne Unterordner vor, das Label steht im Dateinamen (z. B. 3_False.jpg)
-    for img_path in sorted(os.listdir(dir_)):
-        if not img_path.lower().endswith(BILD_ENDUNGEN):
-            continue
-        img_path_ = os.path.join(dir_, img_path)
-        img = Image.open(img_path_).convert('RGB')
-
-        img_features = img2vec.get_vec(img)
-
-        features.append(img_features)
-        labels.append(img_path.split('_')[1].split('.')[0])
-    if not features:
-        raise FileNotFoundError(f"Keine Bilder (.jpg, .jpeg, .png) in '{dir_}' gefunden.")
-
-    data[['training_data', 'validation_data'][j]] = features
-    data[['training_labels', 'validation_labels'][j]] = labels
-
 from sklearn.decomposition import PCA
-pca = PCA(n_components=0.95)  # Keep components that explain 95% of the variance
-
-# Fit and transform the training features
-pca.fit(data['training_data'])
-transformed_training_data = pca.transform(data['training_data'])
-
-# Transform the validation features using the fitted PCA
-transformed_validation_data = pca.transform(data['validation_data'])
-
-# Replace the original data with the transformed data
-data['training_data'] = transformed_training_data
-data['validation_data'] = transformed_validation_data
-model = RandomForestClassifier(random_state=0)
-model.fit(data['training_data'], data['training_labels'])
-
-# test performance
-y_pred = model.predict(data['validation_data'])
-score = accuracy_score(y_pred, data['validation_labels'])
-
-print(score)
-
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
 
-model = KNeighborsClassifier(n_neighbors=3)
+from daten import TEST, TRAIN, bildpfade, label
+from merkmale import berechne_merkmale
 
-# Fit the model to the training data
-model.fit(data['training_data'], data['training_labels'])
 
-# Test performance on the validation data
-y_pred = model.predict(data['validation_data'])
-score = accuracy_score(y_pred, data['validation_labels'])
+def main():
+    train, test = bildpfade(TRAIN), bildpfade(TEST)
+    X_train, X_test = berechne_merkmale(train), berechne_merkmale(test)
+    y_train, y_test = [label(p) for p in train], [label(p) for p in test]
 
-print(score)
+    for modell in [RandomForestClassifier(random_state=0), KNeighborsClassifier(n_neighbors=3)]:
+        pipeline = make_pipeline(PCA(n_components=0.95), modell).fit(X_train, y_train)
+        print(f'{type(modell).__name__}: {pipeline.score(X_test, y_test):.3f}')
+
+
+if __name__ == '__main__':
+    main()
