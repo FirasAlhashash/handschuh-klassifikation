@@ -53,3 +53,5 @@ pytest
 - Einige Personen sind in mehreren Bildern zu sehen, vermutlich auch in Training und Test. Die Werte können deshalb zu gut sein.
 - `test2` wurde schon bei früheren Versionen des Projekts benutzt und war nicht mehr ganz neu.
 - Auch bei einem Bild ohne Hand gibt das Programm eine der beiden Klassen aus.
+
+Code und README habe ich mit Claude Opus überarbeitet.
