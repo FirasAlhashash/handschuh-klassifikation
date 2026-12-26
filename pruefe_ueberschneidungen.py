@@ -5,7 +5,7 @@ from PIL import Image
 import numpy as np
 
 # Prüft, ob dieselben Bilder in mehreren Ordnern vorkommen
-ordner = ['train1', 'train2', 'test1', 'test2']
+ordner = ['train2', 'test2']
 BILD_ENDUNGEN = ('.jpg', '.jpeg', '.png')
 
 bilder = []

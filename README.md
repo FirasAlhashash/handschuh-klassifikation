@@ -9,14 +9,12 @@ Das Label steht im Dateinamen, zum Beispiel `3_False.jpg`.
 
 ## Daten
 
-Die Bilder wurden vom Lehrstuhl gestellt. Im Repo liegen vier Ordner:
+Die Bilder wurden vom Lehrstuhl gestellt. Im Repo liegen zwei Ordner:
 
 | Ordner | Bilder | Verwendung |
 |---|---:|---|
 | [`train2`](train2) | 33 (9 True, 24 False) | Training und Kreuzvalidierung |
 | [`test2`](test2) | 14 (6 True, 8 False) | nur für den abschließenden Test |
-| [`train1`](train1) | 18 | nicht verwendet, alle 18 liegen auch in `train2` |
-| [`test1`](test1) | 14 | nicht verwendet, enthält verkleinerte Kopien von Bildern aus `train2` und `test2` |
 
 Zwischen `train2` und `test2` wurden mit dem Prüfskript [`pruefe_ueberschneidungen.py`](pruefe_ueberschneidungen.py) keine identischen oder sehr ähnlichen Bilder gefunden.
 
