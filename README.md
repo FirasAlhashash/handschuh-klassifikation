@@ -13,18 +13,18 @@ Die Bilder wurden vom Lehrstuhl gestellt. Im Repo liegen zwei Ordner:
 
 | Ordner | Bilder | Verwendung |
 |---|---:|---|
-| [`train2`](train2) | 33 (9 True, 24 False) | Training und Kreuzvalidierung |
-| [`test2`](test2) | 14 (6 True, 8 False) | nur für den abschließenden Test |
+| [`train2`](data/train2) | 33 (9 True, 24 False) | Training und Kreuzvalidierung |
+| [`test2`](data/test2) | 14 (6 True, 8 False) | nur für den abschließenden Test |
 
-Zwischen `train2` und `test2` wurden mit dem Prüfskript [`pruefe_ueberschneidungen.py`](pruefe_ueberschneidungen.py) keine identischen oder sehr ähnlichen Bilder gefunden.
+Zwischen `train2` und `test2` wurden mit dem Prüfskript [`pruefe_ueberschneidungen.py`](src/pruefe_ueberschneidungen.py) keine identischen oder sehr ähnlichen Bilder gefunden.
 
 ## Modelle
 
-- [`knn_bildmerkmale.py`](knn_bildmerkmale.py): Merkmale mit einem vortrainierten ResNet-18 (`img2vec_pytorch`), danach PCA und KNN. PCA und KNN stecken in einer Pipeline, die Grid Search läuft mit 5-facher Kreuzvalidierung.
-- [`Vergleich von Random Forest und KNN.py`](Vergleich%20von%20Random%20Forest%20und%20KNN.py): dieselben Merkmale, Random Forest und KNN (k = 3) im Vergleich.
-- [`Daten augmentation.ipynb`](Daten%20augmentation.ipynb): erzeugt 13 Varianten pro Trainingsbild (Drehung, Spiegelung, Zoom, Helligkeit) in 32 × 32 Pixeln.
-- [`CNNs Optimierung.py`](CNNs%20Optimierung.py): kleines CNN mit drei Faltungsschichten und 5-facher Kreuzvalidierung, danach Test auf `test2`.
-- [`model_tuning.py`](model_tuning.py): Suche über Batchgröße und Epochenzahl für dasselbe CNN, mit TensorBoard-Logs.
+- [`knn_bildmerkmale.py`](src/knn_bildmerkmale.py): Merkmale mit einem vortrainierten ResNet-18 (`img2vec_pytorch`), danach PCA und KNN. PCA und KNN stecken in einer Pipeline, die Grid Search läuft mit 5-facher Kreuzvalidierung.
+- [`vergleich_rf_knn.py`](src/vergleich_rf_knn.py): dieselben Merkmale, Random Forest und KNN (k = 3) im Vergleich.
+- [`augmentation.ipynb`](augmentation.ipynb): erzeugt 13 Varianten pro Trainingsbild (Drehung, Spiegelung, Zoom, Helligkeit) in 32 × 32 Pixeln.
+- [`cnn.py`](src/cnn.py): kleines CNN mit drei Faltungsschichten und 5-facher Kreuzvalidierung, danach Test auf `test2`.
+- [`cnn_tuning.py`](src/cnn_tuning.py): Suche über Batchgröße und Epochenzahl für dasselbe CNN, mit TensorBoard-Logs.
 
 Die Folds werden über die Originalbilder gebildet. Varianten eines Bildes bleiben im selben Fold, und validiert wird nur auf Originalen.
 
@@ -37,7 +37,7 @@ pip install -r requirements.txt
 pip install notebook
 ```
 
-Alles aus dem Repo-Ordner starten. Für die CNN-Skripte zuerst `Daten augmentation.ipynb` ausführen, das legt den Ordner `augmentiert/` an. Beim ersten Lauf von `img2vec_pytorch` werden die ResNet-Gewichte heruntergeladen.
+Alles aus dem Repo-Ordner starten, zum Beispiel `python src/cnn.py`. Für die CNN-Skripte zuerst `augmentation.ipynb` ausführen, das legt den Ordner `data/augmentiert/` an. Beim ersten Lauf von `img2vec_pytorch` werden die ResNet-Gewichte heruntergeladen.
 
 ## Ergebnisse (kurzer Probelauf, Dezember 2026)
 
@@ -51,7 +51,7 @@ Ein kurzer Probelauf auf `test2` mit den Einstellungen aus den Skripten, ohne au
 | Random Forest | 0,57 |
 | CNN (3 Epochen) | 0,57 |
 
-Das CNN hat im Probelauf alle Testbilder als „False“ eingestuft. In der Kreuzvalidierung lag es bei 73 %, das entspricht etwa dem Anteil der False-Bilder in `train2`. Der beste Wert aus `model_tuning.py` war 0,79 ± 0,19 (Batchgröße 5, 10 Epochen).
+Das CNN hat im Probelauf alle Testbilder als „False“ eingestuft. In der Kreuzvalidierung lag es bei 73 %, das entspricht etwa dem Anteil der False-Bilder in `train2`. Der beste Wert aus `cnn_tuning.py` war 0,79 ± 0,19 (Batchgröße 5, 10 Epochen).
 
 ## Grenzen
 
@@ -61,4 +61,4 @@ Das CNN hat im Probelauf alle Testbilder als „False“ eingestuft. In der Kreu
 
 ## Überarbeitung (November 2026)
 
-Feste Computerpfade wurden durch relative Pfade ersetzt, `CNN.py` heißt jetzt `knn_bildmerkmale.py`. In der Kreuzvalidierung bekommt jeder Fold ein neues Modell. Die PCA wird nur noch auf den Trainingsdaten eines Folds gelernt. Außerdem werden die Validierungsdaten in `model_tuning.py` nicht mehr durch Trainingsdaten überschrieben.
+Feste Computerpfade wurden durch relative Pfade ersetzt, `CNN.py` heißt jetzt `knn_bildmerkmale.py`. In der Kreuzvalidierung bekommt jeder Fold ein neues Modell. Die PCA wird nur noch auf den Trainingsdaten eines Folds gelernt. Außerdem werden die Validierungsdaten in `cnn_tuning.py` nicht mehr durch Trainingsdaten überschrieben.
