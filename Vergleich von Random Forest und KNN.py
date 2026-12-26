@@ -1,5 +1,4 @@
 import os
-import pickle
 from img2vec_pytorch import Img2Vec
 from PIL import Image
 from sklearn.ensemble import RandomForestClassifier
@@ -56,9 +55,7 @@ score = accuracy_score(y_pred, data['validation_labels'])
 print(score)
 
 from sklearn.neighbors import KNeighborsClassifier
-from sklearn.metrics import accuracy_score
 
-# Create a KNN model with k=5 (you can adjust this hyperparameter)
 model = KNeighborsClassifier(n_neighbors=3)
 
 # Fit the model to the training data

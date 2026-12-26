@@ -1,12 +1,7 @@
-from tensorflow.keras.preprocessing.image import ImageDataGenerator
 from keras.models import Sequential
 from keras.layers import Conv2D, MaxPooling2D, Flatten, Dense
-from keras.optimizers import Adam, RMSprop, SGD
-from keras.utils import to_categorical
-from sklearn.model_selection import train_test_split, ParameterGrid
+from sklearn.model_selection import ParameterGrid
 from sklearn.model_selection import KFold
-import seaborn as sns
-import matplotlib.pyplot as plt
 from keras.preprocessing.image import load_img, img_to_array
 import numpy as np
 import os
@@ -14,7 +9,6 @@ import tensorflow as tf
 from tensorflow.keras.callbacks import TensorBoard
 
 IMAGE_SIZE = (32, 32)
-NUM_CLASSES = 2
 BILD_ENDUNGEN = ('.jpg', '.jpeg', '.png')
 
 # relative Pfade, Skript aus dem Repo-Ordner starten

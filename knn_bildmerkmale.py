@@ -1,14 +1,11 @@
 import os
-import pickle
 from img2vec_pytorch import Img2Vec
 from PIL import Image
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.model_selection import GridSearchCV
 from sklearn.metrics import accuracy_score, precision_score, f1_score, confusion_matrix
 from sklearn.decomposition import PCA
 from sklearn.pipeline import Pipeline
-import numpy as np
 
 img2vec = Img2Vec()
 # relative Pfade, Skript aus dem Repo-Ordner starten

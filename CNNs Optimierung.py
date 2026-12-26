@@ -1,10 +1,8 @@
 
-from tensorflow.keras.preprocessing.image import ImageDataGenerator
 from keras.models import Sequential
 from keras.layers import Conv2D, MaxPooling2D, Flatten, Dense
 from keras.optimizers import Adam
-from keras.utils import to_categorical, set_random_seed
-from sklearn.model_selection import train_test_split
+from keras.utils import set_random_seed
 from sklearn.model_selection import KFold
 import seaborn as sns
 import matplotlib.pyplot as plt
@@ -13,7 +11,6 @@ import numpy as np
 import os
 
 IMAGE_SIZE = (32, 32)
-NUM_CLASSES = 2
 BATCH_SIZE = 10
 EPOCHS = 3
 BILD_ENDUNGEN = ('.jpg', '.jpeg', '.png')
