@@ -20,13 +20,8 @@ Zwischen `train2` und `test2` wurden mit dem Prüfskript [`pruefe_ueberschneidun
 
 ## Modelle
 
-- [`knn_bildmerkmale.py`](src/knn_bildmerkmale.py): Merkmale mit einem vortrainierten ResNet-18 (`img2vec_pytorch`), danach PCA und KNN. PCA und KNN stecken in einer Pipeline, die Grid Search läuft mit 5-facher Kreuzvalidierung.
-- [`vergleich_rf_knn.py`](src/vergleich_rf_knn.py): dieselben Merkmale, Random Forest und KNN (k = 3) im Vergleich.
-- [`augmentation.py`](src/augmentation.py): erzeugt 13 Varianten pro Trainingsbild (Drehung, Spiegelung, Zoom, Helligkeit) in 32 × 32 Pixeln.
-- [`cnn.py`](src/cnn.py): kleines CNN mit drei Faltungsschichten und 5-facher Kreuzvalidierung, danach Test auf `test2`.
-- [`cnn_tuning.py`](src/cnn_tuning.py): Suche über Batchgröße und Epochenzahl für dasselbe CNN, mit TensorBoard-Logs.
-
-Die Folds werden über die Originalbilder gebildet. Varianten eines Bildes bleiben im selben Fold, und validiert wird nur auf Originalen.
+- KNN und Random Forest auf Merkmalen aus einem vortrainierten ResNet-18
+- kleines CNN, trainiert auf Varianten der Trainingsbilder (`src/augmentation.py`)
 
 ## Starten
 
@@ -36,28 +31,24 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Alles aus dem Repo-Ordner starten, zum Beispiel `python src/cnn.py`. Für die CNN-Skripte zuerst `python src/augmentation.py` ausführen, das legt den Ordner `data/augmentiert/` an. Beim ersten Lauf von `img2vec_pytorch` werden die ResNet-Gewichte heruntergeladen.
+Alles aus dem Repo-Ordner starten, zum Beispiel `python src/vergleich.py`. Vorher einmal `python src/augmentation.py` ausführen, das legt den Ordner `data/augmentiert/` an. Beim ersten Lauf von `img2vec_pytorch` werden die ResNet-Gewichte heruntergeladen.
 
-## Ergebnisse (kurzer Probelauf, Dezember 2026)
+## Ergebnisse
 
-Ein kurzer Probelauf auf `test2` mit den Einstellungen aus den Skripten, ohne ausführliches Tuning:
+`src/vergleich.py` testet alle Modelle mit denselben Folds (5 Folds, 5 Wiederholungen) auf `train2`:
 
-| Modell | Accuracy auf `test2` |
-|---|---:|
-| immer „False“ vorhersagen (Vergleich) | 0,57 |
-| KNN mit PCA, Grid Search | 0,86 |
-| KNN (k = 3) | 0,93 |
-| Random Forest | 0,57 |
-| CNN (3 Epochen) | 0,57 |
-
-Das CNN hat im Probelauf alle Testbilder als „False“ eingestuft. In der Kreuzvalidierung lag es bei 73 %, das entspricht etwa dem Anteil der False-Bilder in `train2`. Der beste Wert aus `cnn_tuning.py` war 0,79 ± 0,19 (Batchgröße 5, 10 Epochen).
+| Modell | Balanced Accuracy | F1 |
+|---|---:|---:|
+| immer „False“ | 0,50 | 0,00 |
+| KNN (k = 3) | 0,77 ± 0,07 | 0,69 ± 0,12 |
+| KNN (k = 5) | 0,77 ± 0,05 | 0,70 ± 0,09 |
+| KNN (k = 7) | 0,82 ± 0,02 | 0,77 ± 0,04 |
+| Random Forest | 0,60 ± 0,08 | 0,30 ± 0,22 |
+| CNN (3 Epochen) | 0,47 ± 0,04 | 0,00 ± 0,00 |
+| CNN (10 Epochen) | 0,57 ± 0,06 | 0,27 ± 0,17 |
 
 ## Grenzen
 
 - Sehr wenige Bilder: 33 zum Training, 14 zum Test. Ein Testbild mehr oder weniger richtig ändert die Accuracy um 7 Prozentpunkte.
 - Die Klassen sind ungleich verteilt. Eine hohe Accuracy kann einfach heißen, dass das Modell meistens „False“ sagt.
 - Die CNN-Ergebnisse schwanken je nach Zufallsstartwert.
-
-## Überarbeitung (November 2026)
-
-Feste Computerpfade wurden durch relative Pfade ersetzt, `CNN.py` heißt jetzt `knn_bildmerkmale.py`. In der Kreuzvalidierung bekommt jeder Fold ein neues Modell. Die PCA wird nur noch auf den Trainingsdaten eines Folds gelernt. Außerdem werden die Validierungsdaten in `cnn_tuning.py` nicht mehr durch Trainingsdaten überschrieben.
