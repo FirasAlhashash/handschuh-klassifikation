@@ -20,7 +20,7 @@ Zwischen `train2` und `test2` wurden mit dem Prüfskript [`pruefe_ueberschneidun
 
 ## Modelle
 
-- KNN und Random Forest auf Merkmalen aus einem vortrainierten ResNet-18
+- KNN, Random Forest und logistische Regression auf Merkmalen aus einem vortrainierten ResNet-18
 - kleines CNN, trainiert auf Varianten der Trainingsbilder (`src/augmentation.py`)
 
 ## Starten
@@ -43,9 +43,12 @@ Alles aus dem Repo-Ordner starten, zum Beispiel `python src/vergleich.py`. Vorhe
 | KNN (k = 3) | 0,77 ± 0,07 | 0,69 ± 0,12 |
 | KNN (k = 5) | 0,77 ± 0,05 | 0,70 ± 0,09 |
 | KNN (k = 7) | 0,82 ± 0,02 | 0,77 ± 0,04 |
+| Logistische Regression mit Klassengewichten | 0,98 ± 0,03 | 0,98 ± 0,03 |
 | Random Forest | 0,60 ± 0,08 | 0,30 ± 0,22 |
 | CNN (3 Epochen) | 0,47 ± 0,04 | 0,00 ± 0,00 |
 | CNN (10 Epochen) | 0,57 ± 0,06 | 0,27 ± 0,17 |
+
+Die logistische Regression war am besten. Auf `test2` hat sie alle 14 Bilder richtig erkannt (`src/finaler_test.py`).
 
 ## Grenzen
 

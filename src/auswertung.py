@@ -24,5 +24,5 @@ def zeige_ergebnis(name, y, ergebnis):
     f1 = [f1_score(y, zeile, zero_division=0) for zeile in ergebnis]
     # Summe über alle Wiederholungen: Zeilen = echte Klasse, Spalten = Vorhersage (False, True)
     matrix = sum(confusion_matrix(y, zeile, labels=[0, 1]) for zeile in ergebnis)
-    print(f'{name:20} Balanced Accuracy {np.mean(balanced):.2f} +- {np.std(balanced):.2f}   '
+    print(f'{name:23} Balanced Accuracy {np.mean(balanced):.2f} +- {np.std(balanced):.2f}   '
           f'F1 {np.mean(f1):.2f} +- {np.std(f1):.2f}   Matrix {matrix.tolist()}', flush=True)
